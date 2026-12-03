@@ -56,7 +56,6 @@ body {
   color: black;
   background: transparent;
   border: none;
-  outline: none;
 }
 
 .search input::placeholder {
@@ -85,7 +84,20 @@ body {
 .type-selector select {
   max-width: 100%;
   padding: 5px;
-  outline: none;
+}
+
+.search input:focus-visible,
+.type-selector select:focus-visible,
+.pokemon-card:focus-visible,
+#clear-search:focus-visible,
+#modal-close:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 3px;
+}
+
+.pokemon-card:focus-visible {
+  position: relative;
+  z-index: 1;
 }
 
 main {

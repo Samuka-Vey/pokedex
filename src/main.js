@@ -23,6 +23,7 @@ let currentPage = 1;
 const pageSize = 20;
 
 const searchInput = document.querySelector("#search-input");
+const clearSearchButton = document.querySelector("#clear-search");
 const typeSelect = document.querySelector("#type-select");
 const pokemonList = document.querySelector("#pokemon-list");
 
@@ -67,8 +68,17 @@ function handlePageChange(page) {
 }
 
 searchInput.addEventListener("input", () => {
+    clearSearchButton.hidden = !searchInput.value;
     currentPage = 1;
     updatePokemonList();
+});
+
+clearSearchButton.addEventListener("click", () => {
+    searchInput.value = "";
+    clearSearchButton.hidden = true;
+    currentPage = 1;
+    updatePokemonList();
+    searchInput.focus();
 });
 
 typeSelect.addEventListener("change", async () => {
@@ -94,11 +104,7 @@ typeSelect.addEventListener("change", async () => {
     }
 });
 
-pokemonList.addEventListener("click", async (event) => {
-    const card = event.target.closest("article[data-id]");
-
-    if (!card) return;
-
+async function openPokemonDetails(card) {
     try {
         const pokemon = await pokemonService.getByName(
             card.dataset.id
@@ -108,6 +114,23 @@ pokemonList.addEventListener("click", async (event) => {
     } catch (error) {
         console.error("Erro ao buscar detalhes do Pokémon:", error);
     }
+}
+
+pokemonList.addEventListener("click", async (event) => {
+    const card = event.target.closest("article[data-id]");
+
+    if (!card) return;
+
+    await openPokemonDetails(card);
+});
+
+pokemonList.addEventListener("keydown", async (event) => {
+    const card = event.target.closest("article[data-id]");
+
+    if (!card || (event.key !== "Enter" && event.key !== " ")) return;
+
+    event.preventDefault();
+    await openPokemonDetails(card);
 });
 
 async function init() {

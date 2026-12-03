@@ -1,3 +1,9 @@
+import {
+  formatPokemonName,
+  translatePokemonStat,
+  translatePokemonType,
+} from "./pokemonLabels.js";
+
 const modal = document.querySelector("#pokemon-modal");
 const title = document.querySelector("#modal-title");
 const subtitle = document.querySelector("#modal-subtitle");
@@ -5,7 +11,7 @@ const content = document.querySelector("#modal-content");
 const closeButton = document.querySelector("#modal-close");
 
 export function renderPokemonModal(pokemon) {
-  title.textContent = pokemon.name;
+  title.textContent = formatPokemonName(pokemon.name);
   subtitle.textContent = `Nº ${pokemon.id}`;
 
   console.log(pokemon.id);
@@ -21,22 +27,47 @@ export function renderPokemonModal(pokemon) {
     image.onerror = () => {
       image.onerror = null;
 
-      image.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png`;
+      image.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`;
+      image.onerror = () => {
+        image.onerror = null;
+        image.remove();
+      };
     };
   };
-  image.alt = pokemon.name;
+  image.alt = formatPokemonName(pokemon.name);
   image.className = "mx-auto h-32 w-32 object-contain";
   image.style.imageRendering = "pixelated";
 
   const types = document.createElement("p");
   types.className = "text-center capitalize text-indigo-300";
-  types.textContent = pokemon.types.map((item) => item.type.name).join(" / ");
+  types.textContent = pokemon.types
+    .map((item) => translatePokemonType(item.type.name))
+    .join(" / ");
 
   const height = document.createElement("p");
   height.textContent = `Altura: ${pokemon.height / 10} m`;
 
   const weight = document.createElement("p");
   weight.textContent = `Peso: ${pokemon.weight / 10} kg`;
+
+  const abilitiesTitle = document.createElement("h3");
+  abilitiesTitle.textContent = "Habilidades";
+  abilitiesTitle.className = "mb-2 mt-4 text-lg font-bold";
+
+  const abilities = document.createElement("ul");
+  abilities.className = "space-y-2";
+
+  pokemon.abilities.forEach((item) => {
+    const ability = document.createElement("li");
+    ability.className = "rounded-lg bg-slate-800 p-2 capitalize";
+    ability.textContent = item.ability.name.replaceAll("-", " ");
+
+    if (item.is_hidden) {
+      ability.textContent += " (Oculta)";
+    }
+
+    abilities.appendChild(ability);
+  });
 
   const statsTitle = document.createElement("h3");
   statsTitle.textContent = "Atributos";
@@ -53,7 +84,7 @@ export function renderPokemonModal(pokemon) {
         `;
 
     const name = document.createElement("span");
-    name.textContent = item.stat.name.replaceAll("-", " ");
+    name.textContent = translatePokemonStat(item.stat.name);
 
     const value = document.createElement("span");
     value.textContent = item.base_stat;
@@ -62,7 +93,16 @@ export function renderPokemonModal(pokemon) {
     stats.appendChild(stat);
   });
 
-  content.replaceChildren(image, types, height, weight, statsTitle, stats);
+  content.replaceChildren(
+    image,
+    types,
+    height,
+    weight,
+    abilitiesTitle,
+    abilities,
+    statsTitle,
+    stats,
+  );
 
   modal.showModal();
 }
